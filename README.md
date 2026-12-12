@@ -1,4 +1,5 @@
-# Agentic Text-to-SQL LLM
+# AskDB
+
 
 An AI-powered Text-to-SQL application that enables users to interact with databases using natural language. Built with **LangChain**, **Llama 3 (Groq)**, **Streamlit**, and **SQLAlchemy**, the application automatically converts user questions into SQL queries and returns results in a conversational format.
 

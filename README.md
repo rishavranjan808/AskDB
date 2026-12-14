@@ -1,346 +1,170 @@
 # AskDB
 
+**A conversational interface for querying SQL databases using natural language.**
 
-An AI-powered Text-to-SQL application that enables users to interact with databases using natural language. Built with **LangChain**, **Llama 3 (Groq)**, **Streamlit**, and **SQLAlchemy**, the application automatically converts user questions into SQL queries and returns results in a conversational format.
+AskDB is an AI-powered Text-to-SQL application built with LangChain, Llama 3, Groq, and SQLAlchemy.
 
----
+Users submit questions in plain English. A LangChain SQL agent inspects the connected database schema, generates SQL queries, executes them, and returns the results in a conversational format.
 
-## Project Overview
+Supports both SQLite and MySQL.
 
-Writing SQL queries can be challenging for non-technical users and time-consuming even for experienced analysts. This project demonstrates how Large Language Models (LLMs) can bridge the gap between humans and structured databases.
+> Natural language in. SQL execution. Conversational results out.
 
-Users can simply ask questions in plain English, and the AI agent:
+## What it does
 
-1. Understands the request.
-2. Examines the database schema.
-3. Generates the appropriate SQL query.
-4. Executes the query.
-5. Returns results in natural language.
+- **Natural language querying:** Converts user questions into database queries without requiring manual SQL.
+- **Schema-aware generation:** Inspects database tables and schema to construct relevant SQL.
+- **Agent-driven execution:** Uses LangChain's SQL Agent and SQLDatabaseToolkit to generate and execute queries.
+- **Multiple database support:** Connects to local SQLite databases or user-provided MySQL instances.
+- **Conversational interface:** Provides an interactive Streamlit chat interface with retained conversation history.
+- **Result interpretation:** Returns query results in natural language.
 
-The system supports both **SQLite** and **MySQL** databases.
+## Architecture
 
----
-
-## Features
-
-### Natural Language Database Querying
-
-Ask questions such as:
-
-```text
-How many students are in the database?
-
-Show me the top 5 students based on marks.
-
-Which department has the highest average score?
-
-List all students whose age is above 20.
+```mermaid id="askdb01"
+flowchart TD
+    A([User Question]) --> B[Streamlit Chat Interface]
+    B --> C[LangChain SQL Agent]
+    C <--> D[Llama 3 via Groq]
+    C --> E[Database Schema Inspection]
+    E --> F[SQL Query Generation]
+    F --> G[SQLAlchemy Execution]
+    G --> H[(SQLite / MySQL)]
+    H --> I[Query Results]
+    I --> C
+    C --> J[Natural Language Response]
+    J --> B
 ```
 
-No SQL knowledge is required.
+## Query Execution
 
----
+| Stage | Implementation |
+|---|---|
+| User input | Streamlit chat interface |
+| Agent orchestration | LangChain SQL Agent |
+| LLM inference | Llama 3 (`Llama3-8B-8192`) via Groq |
+| Schema inspection | SQLDatabaseToolkit |
+| SQL generation | LLM-driven query generation |
+| Database connectivity | SQLAlchemy |
+| Supported databases | SQLite, MySQL |
+| Result presentation | Conversational response in Streamlit |
 
-### Agentic AI Workflow
+## Example Queries
 
-The application leverages a LangChain SQL Agent that:
+```sql
+-- User asks:
+Which students scored above 80 marks?
 
-- Interprets user intent
-- Explores database schema
-- Generates SQL queries
-- Executes queries safely
-- Returns interpretable results
-
----
-
-### Multiple Database Support
-
-Supported databases:
-
-- SQLite
-- MySQL
-
-Users can either:
-
-- Query a local SQLite database
-- Connect to their own MySQL database
-
----
-
-### Conversational Interface
-
-Built using Streamlit's chat interface with:
-
-- Chat history retention
-- Interactive responses
-- Real-time SQL generation
-
----
-
-### Llama 3 via Groq
-
-Uses:
-
-```text
-Llama3-8B-8192
+-- Agent-generated SQL:
+SELECT *
+FROM students
+WHERE marks > 80;
 ```
 
-hosted through the Groq API for fast inference and low latency.
+The application executes the generated query and presents the returned records with a natural-language response.
 
----
+Other supported query patterns include:
 
-## System Architecture
-
-```text
-User Question
-       │
-       ▼
-Streamlit UI
-       │
-       ▼
-LangChain SQL Agent
-       │
-       ▼
-Llama 3 (Groq)
-       │
-       ▼
-Database Schema Inspection
-       │
-       ▼
-SQL Query Generation
-       │
-       ▼
-Query Execution
-       │
-       ▼
-Natural Language Response
-```
-
----
+- Student counts and averages.
+- Ranking records by marks.
+- Filtering by age or other attributes.
+- Aggregations across departments.
+- Business queries such as sales totals and customer counts.
 
 ## Technology Stack
 
-### Artificial Intelligence
+| Layer | Technology |
+|---|---|
+| Language | Python |
+| LLM | Llama 3 |
+| Inference API | Groq |
+| Agent framework | LangChain |
+| SQL agent tools | SQLDatabaseToolkit |
+| Database abstraction | SQLAlchemy |
+| Databases | SQLite, MySQL |
+| Interface | Streamlit |
+| Configuration | Python dotenv |
 
-- LangChain
-- Llama 3
-- Groq API
-
-### Backend
-
-- Python
-- SQLAlchemy
-
-### Databases
-
-- SQLite
-- MySQL
-
-### Frontend
-
-- Streamlit
-
-### Agent Framework
-
-- LangChain SQL Agent
-- SQLDatabaseToolkit
-
----
-
-## Repository Structure
+## Project Structure
 
 ```text
-.
+AskDB/
+│
 ├── app.py
+│   Streamlit application
+│   Database selection, chat interface,
+│   and agent interaction
+│
 ├── student.db
+│   Sample SQLite database
+│
 ├── requirements.txt
-├── README.md
+│   Python dependencies
+│
+├── .env.example
+│   Environment variable template
+│
 ├── .gitignore
-└── .env.example
+└── README.md
 ```
 
----
+## Running Locally
 
-## Installation
-
-### Clone Repository
+**Requirements:** Python, Groq API key, and MySQL credentials if using MySQL mode.
 
 ```bash
 git clone https://github.com/yourusername/agentic-text-to-sql-llm.git
-
 cd agentic-text-to-sql-llm
-```
 
----
-
-### Create Virtual Environment
-
-```bash
 python -m venv venv
 ```
 
-Linux/macOS
+Activate the environment:
 
 ```bash
+# Windows
+venv\Scripts\activate
+
+# macOS / Linux
 source venv/bin/activate
 ```
 
-Windows
-
-```bash
-venv\Scripts\activate
-```
-
----
-
-### Install Dependencies
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
----
-
-### Configure Groq API Key
-
-Create a `.env` file:
+Configure `.env`:
 
 ```env
-GROQ_API_KEY=your_api_key_here
+GROQ_API_KEY=your_groq_api_key
 ```
 
----
-
-### Run the Application
+Launch:
 
 ```bash
 streamlit run app.py
 ```
 
----
+Select SQLite or provide MySQL connection details through the application interface.
 
-## Usage
+## Engineering Considerations
 
-### SQLite Mode
+- **Schema-driven generation:** The agent inspects the connected database before generating queries.
+- **Database abstraction:** SQLAlchemy provides connectivity across SQLite and MySQL.
+- **Agent-based workflow:** Schema inspection, SQL generation, and query execution are coordinated through LangChain's SQL agent.
+- **Conversational interaction:** Users can submit successive questions through a persistent chat interface.
 
-Select:
+## Limitations and Next Steps
 
-```text
-Use SQLite 3 Database - student.db
-```
+AskDB is a prototype demonstrating LLM-driven database interaction. Potential improvements include:
 
-Example prompts:
-
-```text
-How many students are present?
-
-Show all student names.
-
-Who scored the highest marks?
-
-What is the average score?
-```
-
----
-
-### MySQL Mode
-
-Provide:
-
-```text
-Host
-Username
-Password
-Database Name
-```
-
-Then ask questions naturally:
-
-```text
-Show the top-selling products.
-
-How many customers registered this year?
-
-What is the monthly revenue trend?
-```
-
----
-
-## Example
-
-### User Query
-
-```text
-Which students scored above 80 marks?
-```
-
-### Agent Workflow
-
-```text
-Question
-    ↓
-Generate SQL
-    ↓
-Execute Query
-    ↓
-Retrieve Results
-    ↓
-Summarise Output
-```
-
-### Response
-
-```text
-There are 12 students who scored above 80 marks.
-The highest score recorded is 96.
-```
-
----
-
-## Key Concepts Demonstrated
-
-### Text-to-SQL
-
-Translating natural language questions into executable SQL statements.
-
-### Agentic AI
-
-Using autonomous agents to reason about database schemas and generate valid queries.
-
-### LLM-Powered Analytics
-
-Leveraging Large Language Models for business intelligence and data analysis.
-
-### Database Integration
-
-Connecting AI models directly to structured databases for real-time insights.
-
----
-
-## Use Cases
-
-- Business Intelligence
-- Self-Service Analytics
-- Data Exploration
-- Reporting Automation
-- Educational SQL Learning
-- Database Chatbots
-- Enterprise Data Assistants
-
----
-
-## Future Enhancements
-
-- Query visualisation and charts
-- PostgreSQL support
-- Export results to CSV
-- Multi-database connections
-- Query validation and guardrails
-- Role-based access control
-- Semantic caching
-- Dashboard generation
-
----
-
-
-
+- SQL validation and query guardrails.
+- Read-only database permissions and restricted query execution.
+- Role-based access control.
+- PostgreSQL support.
+- Query result visualisation and CSV export.
+- Multi-database connection management.
+- Semantic caching and query optimisation.
+- Automated evaluation of SQL accuracy and execution success.

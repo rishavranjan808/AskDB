@@ -25,6 +25,17 @@ READ_ONLY_RULES = (
     "If asked to change data, politely refuse and explain that AskDB is read-only."
 )
 
+DEFAULT_OFF_TOPIC = (
+    'If the question does not seem related to the database, just return "I don\'t know" as the answer.'
+)
+OFF_TOPIC_RULE = (
+    "If the question is not about this database (for example jokes, general knowledge "
+    "or chit-chat), do not query the database. Reply in one friendly sentence that you "
+    "can only answer questions about this database, and suggest one example question "
+    "based on the tables you can see."
+)
+AGENT_PREFIX = SQL_PREFIX.replace(DEFAULT_OFF_TOPIC, OFF_TOPIC_RULE) + READ_ONLY_RULES
+
 # ---------- Sidebar ----------
 radio_opt = ["Use SQLite 3 database (student.db)", "Connect to your MySQL database"]
 selected_opt = st.sidebar.radio("Choose the database to chat with", options=radio_opt)
@@ -89,7 +100,7 @@ def build_agent(
         llm=llm,
         toolkit=toolkit,
         agent_type="tool-calling",
-        prefix=SQL_PREFIX + READ_ONLY_RULES,
+        prefix=AGENT_PREFIX,
         max_iterations=10,
         agent_executor_kwargs={
             "return_intermediate_steps": True,

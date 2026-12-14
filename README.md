@@ -2,7 +2,7 @@
 
 **A conversational interface for querying SQL databases using natural language.**
 
-AskDB is an AI-powered Text-to-SQL application built with LangChain, Llama 3, Groq, and SQLAlchemy.
+AskDB is an AI-powered Text-to-SQL application built with LangChain, Groq (GPT-OSS 120B), and SQLAlchemy.
 
 Users submit questions in plain English. A LangChain SQL agent inspects the connected database schema, generates SQL queries, executes them, and returns the results in a conversational format.
 
@@ -25,7 +25,7 @@ Supports both SQLite and MySQL.
 flowchart TD
     A([User Question]) --> B[Streamlit Chat Interface]
     B --> C[LangChain SQL Agent]
-    C <--> D[Llama 3 via Groq]
+    C <--> D[GPT-OSS 120B via Groq]
     C --> E[Database Schema Inspection]
     E --> F[SQL Query Generation]
     F --> G[SQLAlchemy Execution]
@@ -42,7 +42,7 @@ flowchart TD
 |---|---|
 | User input | Streamlit chat interface |
 | Agent orchestration | LangChain SQL Agent |
-| LLM inference | Llama 3 (`Llama3-8B-8192`) via Groq |
+| LLM inference | GPT-OSS 120B (`openai/gpt-oss-120b`) via Groq |
 | Schema inspection | SQLDatabaseToolkit |
 | SQL generation | LLM-driven query generation |
 | Database connectivity | SQLAlchemy |
@@ -76,7 +76,7 @@ Other supported query patterns include:
 | Layer | Technology |
 |---|---|
 | Language | Python |
-| LLM | Llama 3 |
+| LLM | GPT-OSS 120B via Groq |
 | Inference API | Groq |
 | Agent framework | LangChain |
 | SQL agent tools | SQLDatabaseToolkit |
